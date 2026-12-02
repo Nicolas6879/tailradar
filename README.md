@@ -62,14 +62,27 @@ curl -X POST https://nglabs-tailradar.vercel.app/api/agent \
 
 ## Architecture
 
-```
-CoinGecko Onchain DEX & Multi-Token API ──┐
-CoinGecko Solana Ecosystem Markets      ──┼──▶ TailRadar Scoring & Risk Engine (lib/coingecko.js)
-Solana Mainnet RPC (Slot, TPS, SPL)     ──┤    ├── GET  /api/radar   (Screener + KPI Summary)
-Jupiter v1 Live Quote API               ──┘    ├── POST /api/agent   (4-Step Agent + "Why Did It Move?")
-                                               ├── GET  /api/wallet  (Live Solana SPL Wallet Risk Audit)
-                                               ├── GET  /api/quote   (Live Jupiter Swap Route & Slippage)
-                                               └── POST /api/mcp     (JSON-RPC 2.0 MCP Server — 6 Tools)
+![TailRadar v2 System Architecture](./docs/tailradar-architecture.svg)
+
+### Autonomous Agent & MCP Execution Flow
+
+```mermaid
+sequenceDiagram
+    participant User as Trader / AI Agent (Claude · Cursor)
+    participant MCP as TailRadar (/api/agent & /api/mcp)
+    participant CG as CoinGecko Onchain & Markets API
+    participant SOL as Solana Mainnet RPC
+    participant JUP as Jupiter v1 Quote API
+
+    User->>MCP: Query long-tail pools or Solana wallet address
+    par Live Grounded Data Ingestion
+        MCP->>CG: Fetch Solana trending/new pools or batch 30 SPL mints
+        MCP->>SOL: Fetch live slot, TPS & SPL token accounts
+    end
+    MCP->>MCP: Compute TailScore (0-100), Hard Trap Caps & "Why Did It Move?"
+    MCP->>JUP: Simulate 1 SOL -> SPL swap route & priceImpactPct
+    JUP-->>MCP: Route DEX hops + exact output + slippage guardrail
+    MCP-->>User: Grounded Verdicts, Wallet Trap Exposure & MCP JSON-RPC Response ("Data by CoinGecko API")
 ```
 
 ---

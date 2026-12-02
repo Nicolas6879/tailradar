@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620">
+  <defs>
+    <style>
+      .bg { fill: #F5F4EF; }
+      .card { fill: #FFFFFF; stroke: #DFDCD2; stroke-width: 1.5; }
+      .dark { fill: #111315; }
+      .title { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif; font-weight: 700; fill: #111315; }
+      .sub { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif; font-weight: 500; fill: #5C6066; }
+      .mono { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-weight: 600; }
+      .mono-reg { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-weight: 400; }
+      .arrow { stroke: #111315; stroke-width: 2; fill: none; }
+      .arrow-g { stroke: #0D9468; stroke-width: 2.2; fill: none; }
+    </style>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#111315" />
+    </marker>
+    <marker id="ahg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0D9468" />
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect class="bg" width="1200" height="620" rx="16" />
+
+  <!-- Top Header Strip -->
+  <rect class="dark" x="0" y="0" width="1200" height="68" rx="16" />
+  <rect class="dark" x="0" y="34" width="1200" height="34" />
+  <rect x="28" y="19" width="30" height="30" rx="6" fill="#0D9468" />
+  <text x="43" y="39" text-anchor="middle" class="mono" font-size="13" fill="#FFFFFF">TR</text>
+  <text x="72" y="36" class="title" font-size="19" fill="#FFFFFF">TailRadar v2 — System Architecture</text>
+  <text x="72" y="53" class="mono-reg" font-size="11" fill="#A1A8B0">AUTONOMOUS SOLANA LONG-TAIL AGENT · SPL WALLET AUDITOR · 6-TOOL HTTP MCP SERVER</text>
+  <rect x="978" y="20" width="194" height="28" rx="14" fill="#1E2429" stroke="#36404A" />
+  <circle cx="995" cy="34" r="4.5" fill="#22C58B" />
+  <text x="1008" y="38" class="mono" font-size="11" fill="#F5F4EF">Data by CoinGecko API</text>
+
+  <!-- Column Headers -->
+  <text x="40" y="106" class="mono" font-size="11" fill="#0D9468">01 · LIVE DATA &amp; ON-CHAIN FEEDS</text>
+  <text x="422" y="106" class="mono" font-size="11" fill="#0D9468">02 · QUANTITATIVE &amp; GUARDRAIL ENGINE</text>
+  <text x="838" y="106" class="mono" font-size="11" fill="#0D9468">03 · CONSUMERS &amp; AGENT SURFACES</text>
+
+  <!-- LEFT COLUMN: 4 LIVE FEEDS -->
+  <rect class="card" x="40" y="122" width="310" height="92" rx="10" />
+  <rect x="40" y="122" width="5" height="92" rx="2" fill="#0D9468" />
+  <text x="60" y="148" class="title" font-size="15">CoinGecko Onchain DEX API</text>
+  <text x="60" y="168" class="sub" font-size="12">Solana trending &amp; newly launched pools</text>
+  <text x="60" y="192" class="mono-reg" font-size="10.5" fill="#0D9468">5m / 1h / 24h vol · reserves · buys/sells</text>
+
+  <rect class="card" x="40" y="232" width="310" height="92" rx="10" />
+  <rect x="40" y="232" width="5" height="92" rx="2" fill="#0D9468" />
+  <text x="60" y="258" class="title" font-size="15">CoinGecko Multi-Token &amp; Markets</text>
+  <text x="60" y="278" class="sub" font-size="12">Batch SPL enrichment (30 mints / call)</text>
+  <text x="60" y="302" class="mono-reg" font-size="10.5" fill="#0D9468">price USD · FDV · Solana ecosystem leaders</text>
+
+  <rect class="card" x="40" y="342" width="310" height="92" rx="10" />
+  <rect x="40" y="342" width="5" height="92" rx="2" fill="#111315" />
+  <text x="60" y="368" class="title" font-size="15">Solana Mainnet RPC</text>
+  <text x="60" y="388" class="sub" font-size="12">Direct on-chain state &amp; telemetry</text>
+  <text x="60" y="412" class="mono-reg" font-size="10.5" fill="#5C6066">getBalance · getTokenAccountsByOwner · TPS</text>
+
+  <rect class="card" x="40" y="452" width="310" height="92" rx="10" />
+  <rect x="40" y="452" width="5" height="92" rx="2" fill="#B96B08" />
+  <text x="60" y="478" class="title" font-size="15">Jupiter v1 Live Quote API</text>
+  <text x="60" y="498" class="sub" font-size="12">Real executable SOL → SPL swap routing</text>
+  <text x="60" y="522" class="mono-reg" font-size="10.5" fill="#B96B08">route hops · exact output · priceImpactPct</text>
+
+  <!-- ARROWS LEFT -> CENTER -->
+  <path class="arrow-g" d="M 350 168 L 414 235" marker-end="url(#ahg)" />
+  <path class="arrow-g" d="M 350 278 L 414 295" marker-end="url(#ahg)" />
+  <path class="arrow" d="M 350 388 L 414 365" marker-end="url(#ah)" />
+  <path class="arrow" d="M 350 498 L 414 435" marker-end="url(#ah)" />
+
+  <!-- CENTER COLUMN: CORE ENGINE -->
+  <rect class="dark" x="422" y="122" width="346" height="422" rx="14" />
+  <text x="446" y="154" class="mono" font-size="12" fill="#22C58B">lib/coingecko.js · EDGE SERVERLESS</text>
+  <text x="446" y="178" class="title" font-size="19" fill="#FFFFFF">TailScore™ &amp; Risk Engine</text>
+
+  <!-- Sub-box 1 -->
+  <rect x="444" y="196" width="302" height="90" rx="8" fill="#1A1E24" stroke="#2D343E" />
+  <text x="460" y="219" class="mono" font-size="11" fill="#93C5FD">01 · DETERMINISTIC TAILSCORE (0–100)</text>
+  <text x="460" y="240" class="mono-reg" font-size="11" fill="#E2E6EA">Liquidity (30) + Velocity (25) + Flow (25) + FDV (20)</text>
+  <text x="460" y="260" class="mono-reg" font-size="10.5" fill="#F87171">Hard Cap ≤42 if &lt;$25k liq · ≤38 if &lt;20 txns</text>
+  <text x="460" y="276" class="mono-reg" font-size="10.5" fill="#22C58B">Zero LLM hallucinations · 100% numeric audit</text>
+
+  <!-- Sub-box 2 -->
+  <rect x="444" y="298" width="302" height="78" rx="8" fill="#1A1E24" stroke="#2D343E" />
+  <text x="460" y="321" class="mono" font-size="11" fill="#93C5FD">02 · "WHY DID IT MOVE?" CAUSAL ENGINE</text>
+  <text x="460" y="341" class="mono-reg" font-size="10.5" fill="#E2E6EA">1h vol acceleration vs 24h hourly run-rate</text>
+  <text x="460" y="359" class="mono-reg" font-size="10.5" fill="#FBBF24">ORGANIC_BREAKOUT · DISTRIBUTION_REVERSAL</text>
+
+  <!-- Sub-box 3 -->
+  <rect x="444" y="388" width="302" height="72" rx="8" fill="#1A1E24" stroke="#2D343E" />
+  <text x="460" y="411" class="mono" font-size="11" fill="#93C5FD">03 · SPL WALLET &amp; SLIPPAGE GUARDRAILS</text>
+  <text x="460" y="431" class="mono-reg" font-size="10.5" fill="#E2E6EA">Strict Base58 check · Duplicate SPL aggregation</text>
+  <text x="460" y="448" class="mono-reg" font-size="10.5" fill="#22C58B">CLEAN_ROUTE (&lt;1%) vs HIGH_SLIPPAGE_ABORT (&gt;3%)</text>
+
+  <!-- Sub-box 4: API routes -->
+  <rect x="444" y="472" width="302" height="54" rx="8" fill="#0D9468" />
+  <text x="595" y="495" text-anchor="middle" class="mono" font-size="11" fill="#FFFFFF">/api/radar · /api/agent · /api/wallet</text>
+  <text x="595" y="514" text-anchor="middle" class="mono" font-size="11" fill="#E7F7F0">/api/quote · POST /api/mcp (JSON-RPC 2.0)</text>
+
+  <!-- ARROWS CENTER -> RIGHT -->
+  <path class="arrow-g" d="M 768 235 L 830 190" marker-end="url(#ahg)" />
+  <path class="arrow-g" d="M 768 355 L 830 355" marker-end="url(#ahg)" />
+  <path class="arrow" d="M 768 475 L 830 492" marker-end="url(#ah)" />
+
+  <!-- RIGHT COLUMN: OUTPUT SURFACES -->
+  <rect class="card" x="838" y="122" width="322" height="132" rx="10" />
+  <text x="858" y="148" class="mono" font-size="10.5" fill="#0D9468">WEB TERMINAL · VERCEL PRODUCTION</text>
+  <text x="858" y="172" class="title" font-size="16">Human Analyst Console</text>
+  <text x="858" y="194" class="sub" font-size="12">• 4-Step Agent Trace + Risk Sliders</text>
+  <text x="858" y="213" class="sub" font-size="12">• Live 1 SOL Jupiter Quote Simulator</text>
+  <text x="858" y="232" class="sub" font-size="12">• Live SPL Wallet Trap Exposure Table</text>
+
+  <rect class="card" x="838" y="272" width="322" height="162" rx="10" stroke="#0D9468" stroke-width="2" />
+  <text x="858" y="298" class="mono" font-size="10.5" fill="#0D9468">HTTP MCP SERVER · 6 CALLABLE TOOLS</text>
+  <text x="858" y="322" class="title" font-size="16">Claude · Cursor · Solana Bots</text>
+  <text x="858" y="346" class="mono-reg" font-size="11" fill="#111315">1. scan_solana_longtail</text>
+  <text x="858" y="363" class="mono-reg" font-size="11" fill="#111315">2. detect_liquidity_traps</text>
+  <text x="858" y="380" class="mono-reg" font-size="11" fill="#111315">3. evaluate_pool_risk</text>
+  <text x="858" y="397" class="mono-reg" font-size="11" fill="#111315">4. audit_solana_wallet</text>
+  <text x="858" y="414" class="mono-reg" font-size="11" fill="#111315">5. get_jupiter_swap_quote · 6. network_pulse</text>
+
+  <rect class="card" x="838" y="452" width="322" height="92" rx="10" />
+  <text x="858" y="478" class="mono" font-size="10.5" fill="#5C6066">QUALITY &amp; COMPLIANCE GATE</text>
+  <text x="858" y="502" class="title" font-size="15">18 / 18 Automated Tests · CI Green</text>
+  <text x="858" y="524" class="sub" font-size="12">Zero exposed keys · Edge-case &amp; attribution tests</text>
+
+  <!-- Footer -->
+  <text x="40" y="592" class="mono-reg" font-size="11" fill="#5C6066">https://nglabs-tailradar.vercel.app · github.com/Nicolas6879/tailradar</text>
+  <text x="1160" y="592" text-anchor="end" class="mono" font-size="11" fill="#111315">Data by CoinGecko API</text>
+</svg>
