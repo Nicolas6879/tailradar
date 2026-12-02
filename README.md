@@ -17,6 +17,20 @@
 
 ---
 
+## Live Product Preview
+
+### 1. Autonomous "Why Did It Move?" Agent & Live Jupiter 1 SOL Slippage Guardrail
+> 4-step grounded reasoning trace (`37 ms`), quantitative `TailScore™` verdicts, causal market regime detection (`STEADY ROTATION`, `DISTRIBUTION REVERSAL`), and live `1 SOL → Token` Jupiter route simulation (`CLEAN_ROUTE` / `0.242%` impact).
+
+![TailRadar v2 Autonomous Agent and Live Jupiter Quote](./docs/screenshot-agent-jupiter.png)
+
+### 2. Live Solana Mainnet SPL Wallet Risk Scanner & Long-Tail Screener
+> Direct Solana Mainnet RPC SPL account scan enriched via CoinGecko Onchain Multi-Token API—flagging thin-liquidity / illiquid exit traps with 1-click Jupiter exit routes, alongside the live Solana pool screener.
+
+![TailRadar v2 Live Solana Wallet Risk Scanner and Screener](./docs/screenshot-wallet-screener.png)
+
+---
+
 ## The Problem
 
 Most Solana dashboards and AI trading assistants only track top-20 tokens—or hallucinate narratives on emerging DEX pairs without checking liquidity depth. When autonomous agents or traders venture into Solana's **long tail** (thousands of newly launched and trending DEX pools), they routinely get caught in:
