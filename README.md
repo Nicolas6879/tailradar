@@ -47,7 +47,7 @@ Add TailRadar directly to your MCP client configuration:
 {
   "mcpServers": {
     "tailradar_solana": {
-      "url": "https://tailradar.vercel.app/api/mcp",
+      "url": "https://nglabs-tailradar.vercel.app/api/mcp",
       "transport": "http-jsonrpc"
     }
   }
@@ -57,7 +57,7 @@ Add TailRadar directly to your MCP client configuration:
 ### Live `curl` Test
 
 ```bash
-curl -X POST https://tailradar.vercel.app/api/mcp \
+curl -X POST https://nglabs-tailradar.vercel.app/api/mcp \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"scan_solana_longtail","arguments":{"mode":"trending","min_liquidity_usd":50000,"limit":5}}}'
 ```
