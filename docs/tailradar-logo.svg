@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 128" width="560" height="128" role="img" aria-label="TailRadar Brand Lockup">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#171B20" />
+      <stop offset="100%" stop-color="#0B0D10" />
+    </linearGradient>
+    <linearGradient id="sweepGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22C58B" stop-opacity="0.48" />
+      <stop offset="100%" stop-color="#22C58B" stop-opacity="0.0" />
+    </linearGradient>
+    <linearGradient id="tailCurve" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="48%" stop-color="#22C58B" />
+      <stop offset="100%" stop-color="#F59E0B" />
+    </linearGradient>
+  </defs>
+
+  <!-- Emblem -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bgGrad)" stroke="#2A3139" stroke-width="2" />
+  <circle cx="42" cy="84" r="24" fill="none" stroke="#22C58B" stroke-opacity="0.18" stroke-width="1.5" />
+  <circle cx="42" cy="84" r="46" fill="none" stroke="#22C58B" stroke-opacity="0.14" stroke-width="1.5" />
+  <circle cx="42" cy="84" r="66" fill="none" stroke="#22C58B" stroke-opacity="0.09" stroke-width="1.5" />
+  <path d="M 42 84 L 42 22 A 62 62 0 0 1 102 68 Z" fill="url(#sweepGrad)" />
+  <line x1="42" y1="84" x2="96" y2="54" stroke="#22C58B" stroke-width="2" stroke-linecap="round" stroke-opacity="0.85" />
+  <line x1="22" y1="96" x2="106" y2="96" stroke="#36404A" stroke-width="2" stroke-linecap="round" />
+  <path d="M 24 94 C 31 93, 35 28, 43 28 C 51 28, 54 68, 69 78 C 82 86, 94 88, 106 89" fill="none" stroke="url(#tailCurve)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="43" cy="28" r="4.5" fill="#FFFFFF" />
+  <circle cx="71" cy="79" r="6" fill="#22C58B" stroke="#0B0D10" stroke-width="2" />
+  <circle cx="96" cy="88" r="4.5" fill="#F59E0B" stroke="#0B0D10" stroke-width="1.8" />
+
+  <!-- Wordmark -->
+  <text x="148" y="64" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif" font-weight="700" font-size="44" letter-spacing="-1.2" fill="#111315">Tail<tspan fill="#0D9468">Radar</tspan></text>
+  <text x="150" y="92" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" font-weight="600" font-size="13" letter-spacing="1.4" fill="#5C6066">SOLANA LONG-TAIL AGENT · WALLET AUDITOR · MCP</text>
+  <rect x="150" y="102" width="184" height="20" rx="10" fill="#E7F7F0" />
+  <text x="242" y="116" text-anchor="middle" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" font-weight="600" font-size="10.5" fill="#0D9468">DATA BY COINGECKO API</text>
+</svg>

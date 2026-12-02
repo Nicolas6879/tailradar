@@ -1,3 +1,7 @@
+<p align="left">
+  <img src="./docs/tailradar-logo.svg" alt="TailRadar Logo" width="440" />
+</p>
+
 # TailRadar v2 — Autonomous Solana Long-Tail Agent, SPL Wallet Auditor & Live MCP Server
 
 [![CI — TailRadar Tests](https://github.com/Nicolas6879/tailradar/actions/workflows/ci.yml/badge.svg)](https://github.com/Nicolas6879/tailradar/actions/workflows/ci.yml)
