@@ -1,47 +1,37 @@
-# TailRadar — Autonomous Solana Long-Tail Intelligence Agent & Live MCP Server
+# TailRadar v2 — Autonomous Solana Long-Tail Agent, Wallet Risk Scanner & Live MCP Server
 
 > **Built for "Long Tail: A CoinGecko API Hackathon on Solana" (Superteam Earn · AI Agents Track)**
+> **Live App:** https://nglabs-tailradar.vercel.app · **Live MCP Endpoint:** `POST https://nglabs-tailradar.vercel.app/api/mcp`
 > **Data by CoinGecko API**
 
-TailRadar is a live autonomous research agent, quantitative long-tail DEX pool screener, and **Model Context Protocol (MCP) JSON-RPC 2.0 server** built on Solana using live CoinGecko Onchain DEX Pool data + CoinGecko Solana Ecosystem Markets + Solana Mainnet RPC telemetry.
+TailRadar v2 is a grounded autonomous research agent, real-time **Solana SPL wallet risk auditor**, **live Jupiter Quote swap simulator**, and **6-tool HTTP JSON-RPC 2.0 MCP Server** powered by **CoinGecko Onchain DEX API**, **CoinGecko Markets API**, **Jupiter Quote API**, and **Solana Mainnet RPC**.
 
 ---
 
-## Why TailRadar?
+## What Makes TailRadar v2 Different
 
-Most crypto dashboards only display top-20 tokens, while AI trading agents trying to explore Solana's **long tail** (thousands of newly launched & trending DEX pools) routinely fall into thin-liquidity traps, wash-volume spikes, or extreme FDV overhangs.
-
-**TailRadar solves this for both human analysts and autonomous AI agents:**
-1. **Live Long-Tail Ingestion (Data by CoinGecko API):** Pulls real-time Solana trending pools, freshly launched DEX pools, and Solana ecosystem market depth with smart edge caching and zero exposed API keys.
-2. **Explainable 100-Point `TailScore™` & Hard Risk Guardrails:**
-   - **Liquidity Depth (0–30 pts):** Automatically flags and caps pools with `< $25,000` reserve liquidity (`THIN_LIQUIDITY_TRAP`).
-   - **Organic Velocity (`24h Volume / Liquidity`, 0–25 pts):** Rewards active turnover (`1x–25x`) while flagging extreme wash/mania spikes (`>60x`).
-   - **Order-Flow Imbalance (`24h` & `1h` Buy Ratio, 0–25 pts):** Separates organic accumulation from distribution dumps.
-   - **Valuation Discipline (`FDV / Liquidity`, 0–20 pts):** Penalizes bloated FDV tokens with shallow DEX reserves (`HIGH_FDV_OVERHANG`).
-3. **4-Step Autonomous Research Agent (`POST /api/agent`):** Natural-language query parsing + live Solana Mainnet RPC slot/TPS verification + risk guardrail enforcement + copy-ready Markdown briefs and direct **Jupiter**, **Solscan**, and **CoinGecko Pool** routing links.
-4. **Live HTTP MCP Server (`POST /api/mcp`):** Standard JSON-RPC 2.0 Model Context Protocol endpoint exposing 4 callable Solana tools so Claude, Cursor, Antigravity, or custom Solana trading agents can query long-tail alpha directly.
+1. **Grounded "Why Did It Move?" Engine (Zero Hallucinations):** Every live trending & newly launched Solana DEX pool is analyzed across 1h-vs-24h volume acceleration (`vol_accel_1h`), hourly vs daily buy-pressure shift (`flow_shift_pp`), liquidity safety floor (`<$25k` hard trap cap), and FDV/Liquidity overhang—producing a deterministic causal explanation traceable 100% to live CoinGecko Onchain telemetry.
+2. **Live Solana Mainnet SPL Wallet Risk Scanner (`GET /api/wallet`):** Paste any Solana wallet address → TailRadar queries Solana Mainnet RPC (`getBalance` + `getTokenAccountsByOwner`), enriches SPL mints in one batch via **CoinGecko Onchain Multi-Token API**, calculates live portfolio trap exposure, and surfaces 1-click Jupiter exit routes.
+3. **Live Jupiter Swap Impact Guardrail (`GET /api/quote`):** Before any human or AI agent trades a long-tail pool, TailRadar calls **Jupiter's live Quote API** (`1 SOL → Token`) to verify exact output tokens, DEX route hops (Raydium/Orca/Meteora/PumpSwap), and price-impact safety (`CLEAN_ROUTE / MODERATE_SLIPPAGE / HIGH_SLIPPAGE_ABORT`).
+4. **6-Tool HTTP MCP Server (`POST /api/mcp`):** Standard JSON-RPC 2.0 Model Context Protocol server usable directly from Claude Desktop, Cursor, Antigravity, or custom Solana trading agents.
 
 ---
 
-## Architecture
+## Live Architecture
 
 ```
-CoinGecko Onchain DEX API (Solana Trending & New Pools)
-CoinGecko Markets API (Solana Ecosystem)    ──▶  TailRadar Scoring Engine (lib/coingecko.js)
-Solana Mainnet RPC (Live Slot & TPS)             ├── GET  /api/radar  (Screener & KPIs)
-                                                 ├── POST /api/agent  (4-Step Autonomous Agent)
-                                                 └── POST /api/mcp    (JSON-RPC 2.0 MCP Server)
-                                                        ├── scan_solana_longtail
-                                                        ├── detect_liquidity_traps
-                                                        ├── evaluate_pool_risk
-                                                        └── get_solana_network_pulse
+CoinGecko Onchain DEX & Multi-Token API ──┐
+CoinGecko Solana Ecosystem Markets      ──┼──▶ TailRadar Quant & Agent Engine (lib/coingecko.js)
+Solana Mainnet RPC (Slot, TPS, SPL)     ──┤    ├── GET  /api/radar   (Long-Tail Pool Screener)
+Jupiter v1 Live Quote API               ──┘    ├── POST /api/agent   (4-Step Research + "Why Did It Move?")
+                                               ├── GET  /api/wallet  (Live Solana SPL Wallet Risk Audit)
+                                               ├── GET  /api/quote   (Live Jupiter Swap Route & Slippage)
+                                               └── POST /api/mcp     (JSON-RPC 2.0 MCP Server — 6 Tools)
 ```
 
 ---
 
-## Quick MCP Integration (Claude / Cursor / Agents)
-
-Add TailRadar directly to your MCP client configuration:
+## Connect Any AI Agent via MCP
 
 ```json
 {
@@ -54,25 +44,21 @@ Add TailRadar directly to your MCP client configuration:
 }
 ```
 
-### Live `curl` Test
+### Live `curl` Verification
 
 ```bash
+# Audit any Solana wallet's long-tail liquidity trap exposure
 curl -X POST https://nglabs-tailradar.vercel.app/api/mcp \
   -H "Content-Type: application/json" \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"scan_solana_longtail","arguments":{"mode":"trending","min_liquidity_usd":50000,"limit":5}}}'
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"audit_solana_wallet","arguments":{"wallet_address":"5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9"}}}'
+
+# Fetch a live 1 SOL -> JUP Jupiter swap route & slippage guardrail
+curl "https://nglabs-tailradar.vercel.app/api/quote?mint=JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN&sol=1"
 ```
 
 ---
 
-## Environment Variables (Optional)
-
-TailRadar works out-of-the-box with CoinGecko's public & Onchain endpoints and **never exposes API keys in client code**. To upgrade to CoinGecko Analyst/Pro rate limits in Vercel:
-
-- `COINGECKO_API_KEY` — optional CoinGecko Demo or Pro API key (server-side only)
-- `COINGECKO_PRO` — set `"true"` when using a paid Pro/Analyst key
-
----
-
-## Attribution
-
-**Data by CoinGecko API.** Live network telemetry via Solana Mainnet RPC. Built for informational and research purposes only — not financial advice.
+## Attribution & Security
+- **Data by CoinGecko API** displayed across every live data panel, agent memo, wallet audit, and API payload.
+- Zero exposed API keys in client code or repository (`COINGECKO_API_KEY` read strictly server-side if configured).
+- Informational research tool only — not financial advice.

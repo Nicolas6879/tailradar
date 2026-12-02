@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TailRadar — Autonomous Solana Long-Tail Agent &amp; MCP Server</title>
-  <meta name="description" content="Autonomous Solana long-tail token intelligence agent, liquidity-trap detector, and live HTTP MCP server powered by CoinGecko API and Solana Mainnet RPC." />
+  <title>TailRadar v2 — Autonomous Solana Long-Tail Agent, Wallet Risk Scanner &amp; MCP Server</title>
+  <meta name="description" content="Autonomous Solana long-tail token intelligence agent, SPL wallet risk scanner, live Jupiter swap impact simulator, and HTTP JSON-RPC MCP server powered by CoinGecko API." />
   <link rel="alternate" type="text/markdown" href="/llms.txt" title="Agent Directory" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -17,14 +17,12 @@
       --ink: #111315;
       --muted: #5C6066;
       --line: #E2DFD6;
-      --line-strong: #111315;
       --pass: #0D9468;
       --pass-bg: #E7F7F0;
       --warn: #B96B08;
       --warn-bg: #FEF4E2;
       --risk: #C43124;
       --risk-bg: #FCECEB;
-      --accent: #0E1726;
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
@@ -41,85 +39,90 @@
     .brand-mark { width: 30px; height: 30px; border-radius: 7px; background: var(--ink); color: #22C58B; display: grid; place-items: center; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 0.85rem; }
     .brand-name { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.12rem; letter-spacing: -0.02em; }
     .brand-tag { font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-    .nav-links { display: flex; gap: 26px; list-style: none; }
-    .nav-links a { text-decoration: none; color: var(--muted); font-size: 0.88rem; font-weight: 500; }
+    .nav-links { display: flex; gap: 24px; list-style: none; }
+    .nav-links a { text-decoration: none; color: var(--muted); font-size: 0.86rem; font-weight: 500; }
     .nav-links a:hover { color: var(--ink); }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 18px; border-radius: 7px; font-size: 0.86rem; font-weight: 600; text-decoration: none; cursor: pointer; border: 1px solid transparent; transition: 0.15s ease; font-family: inherit; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: 7px; font-size: 0.84rem; font-weight: 600; text-decoration: none; cursor: pointer; border: 1px solid transparent; transition: 0.15s ease; font-family: inherit; }
     .btn-dark { background: var(--ink); color: #FFF; }
     .btn-dark:hover { background: #262A30; }
     .btn-green { background: var(--pass); color: #FFF; }
     .btn-green:hover { background: #0A7B56; }
     .btn-outline { border-color: #C9C5B9; background: var(--surface); color: var(--ink); }
     .btn-outline:hover { border-color: var(--ink); }
-    .hero { padding: 42px 0 28px; }
-    .hero-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 28px; flex-wrap: wrap; border-bottom: 1px solid var(--ink); padding-bottom: 24px; margin-bottom: 24px; }
+    .hero { padding: 40px 0 24px; }
+    .hero-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 28px; flex-wrap: wrap; border-bottom: 1px solid var(--ink); padding-bottom: 22px; margin-bottom: 22px; }
     .eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--pass); font-weight: 600; margin-bottom: 10px; display: inline-block; }
-    h1 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(2rem, 4vw, 3.1rem); line-height: 1.05; letter-spacing: -0.03em; max-width: 720px; }
-    .hero-sub { color: var(--muted); max-width: 440px; font-size: 0.94rem; }
+    h1 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(2rem, 3.9vw, 3rem); line-height: 1.05; letter-spacing: -0.03em; max-width: 720px; }
+    .hero-sub { color: var(--muted); max-width: 450px; font-size: 0.93rem; }
     .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-    .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; }
-    .kpi-label { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.06em; margin-bottom: 6px; }
-    .kpi-val { font-family: 'Space Grotesk', sans-serif; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.03em; }
-    .kpi-note { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
-    section { padding: 26px 0 36px; }
+    .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 17px 19px; }
+    .kpi-label { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.06em; margin-bottom: 5px; }
+    .kpi-val { font-family: 'Space Grotesk', sans-serif; font-size: 1.7rem; font-weight: 700; letter-spacing: -0.03em; }
+    .kpi-note { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    section { padding: 20px 0 28px; }
     .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
-    .panel-head { padding: 18px 24px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; background: var(--surface-alt); }
-    .panel-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; }
-    .panel-meta { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--muted); }
-    .panel-body { padding: 24px; }
-    .agent-bar { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
-    .agent-input { flex: 1; min-width: 260px; padding: 13px 16px; border-radius: 8px; border: 1px solid #C9C5B9; background: var(--surface-alt); font-family: inherit; font-size: 0.94rem; color: var(--ink); }
+    .panel-head { padding: 17px 22px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; background: var(--surface-alt); }
+    .panel-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.12rem; font-weight: 700; letter-spacing: -0.02em; }
+    .panel-meta { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--muted); }
+    .panel-body { padding: 22px; }
+    .agent-bar { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .agent-input { flex: 1; min-width: 260px; padding: 12px 15px; border-radius: 8px; border: 1px solid #C9C5B9; background: var(--surface-alt); font-family: inherit; font-size: 0.92rem; color: var(--ink); }
     .agent-input:focus { outline: 2px solid var(--pass); border-color: transparent; background: #FFF; }
-    .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
-    .chip { padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-alt); font-size: 0.78rem; font-weight: 500; color: var(--ink); cursor: pointer; font-family: inherit; }
+    .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .chip { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-alt); font-size: 0.77rem; font-weight: 500; color: var(--ink); cursor: pointer; font-family: inherit; }
     .chip:hover { border-color: var(--ink); background: #FFF; }
-    .guardrails { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 14px 16px; background: var(--surface-alt); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 20px; }
-    .gr-item label { display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--muted); margin-bottom: 6px; }
+    .guardrails { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 13px 16px; background: var(--surface-alt); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 18px; }
+    .gr-item label { display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--muted); margin-bottom: 5px; }
     .gr-item label strong { color: var(--ink); }
     .gr-item input[type=range] { width: 100%; accent-color: var(--pass); }
-    .trace-box { background: #111315; color: #E2E6EA; border-radius: 10px; padding: 16px 18px; font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; margin-bottom: 20px; }
+    .trace-box { background: #111315; color: #E2E6EA; border-radius: 10px; padding: 15px 18px; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; margin-bottom: 18px; }
     .trace-row { display: flex; gap: 12px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
     .trace-row:last-child { border-bottom: none; }
     .trace-step { color: #22C58B; min-width: 60px; font-weight: 600; }
-    .trace-act { color: #93C5FD; min-width: 190px; }
+    .trace-act { color: #93C5FD; min-width: 185px; }
     .picks-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .pick-card { border: 1px solid var(--line); border-radius: 12px; padding: 18px; background: var(--surface-alt); display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+    .pick-card { border: 1px solid var(--line); border-radius: 12px; padding: 17px; background: var(--surface-alt); display: flex; flex-direction: column; justify-content: space-between; gap: 11px; }
     .pick-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .pick-name { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.04rem; line-height: 1.2; }
-    .pick-dex { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
-    .badge { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; font-weight: 600; padding: 4px 8px; border-radius: 5px; white-space: nowrap; }
-    .badge.PASS { background: var(--pass-bg); color: var(--pass); }
-    .badge.WATCH { background: var(--warn-bg); color: var(--warn); }
-    .badge.HIGH_RISK { background: var(--risk-bg); color: var(--risk); }
-    .pick-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.8rem; }
-    .pm { background: #FFF; border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; }
-    .pm span { display: block; font-family: 'JetBrains Mono', monospace; font-size: 0.64rem; color: var(--muted); text-transform: uppercase; }
-    .pm strong { font-family: 'Space Grotesk', sans-serif; font-size: 0.96rem; }
+    .pick-name { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.02rem; line-height: 1.2; }
+    .pick-dex { font-family: 'JetBrains Mono', monospace; font-size: 0.67rem; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
+    .badge { font-family: 'JetBrains Mono', monospace; font-size: 0.67rem; font-weight: 600; padding: 4px 8px; border-radius: 5px; white-space: nowrap; display: inline-block; }
+    .badge.PASS, .badge.SAFE, .badge.CLEAN_ROUTE { background: var(--pass-bg); color: var(--pass); }
+    .badge.WATCH, .badge.MODERATE_SLIPPAGE { background: var(--warn-bg); color: var(--warn); }
+    .badge.HIGH_RISK, .badge.HIGH_SLIPPAGE_ABORT { background: var(--risk-bg); color: var(--risk); }
+    .why-box { background: #FFF; border-left: 3px solid var(--ink); border-radius: 6px; padding: 9px 11px; font-size: 0.78rem; color: #363A40; }
+    .why-tag { font-family: 'JetBrains Mono', monospace; font-size: 0.64rem; text-transform: uppercase; color: var(--pass); font-weight: 600; display: block; margin-bottom: 3px; }
+    .pick-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.78rem; }
+    .pm { background: #FFF; border: 1px solid var(--line); border-radius: 7px; padding: 7px 9px; }
+    .pm span { display: block; font-family: 'JetBrains Mono', monospace; font-size: 0.63rem; color: var(--muted); text-transform: uppercase; }
+    .pm strong { font-family: 'Space Grotesk', sans-serif; font-size: 0.94rem; }
+    .quote-box { background: #111315; color: #EAE8E1; border-radius: 7px; padding: 9px 11px; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; display: none; }
+    .quote-box.show { display: block; }
     .flags { display: flex; flex-wrap: wrap; gap: 5px; }
-    .flag { font-family: 'JetBrains Mono', monospace; font-size: 0.64rem; padding: 2px 7px; border-radius: 4px; background: #EAE7DE; color: var(--ink); }
+    .flag { font-family: 'JetBrains Mono', monospace; font-size: 0.63rem; padding: 2px 6px; border-radius: 4px; background: #EAE7DE; color: var(--ink); }
     .flag.trap { background: var(--risk-bg); color: var(--risk); }
     .flag.good { background: var(--pass-bg); color: var(--pass); }
-    .pick-links { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid var(--line); }
-    .pick-links a { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--ink); text-decoration: none; padding: 5px 9px; border: 1px solid #D4D0C5; border-radius: 5px; background: #FFF; }
-    .pick-links a:hover { border-color: var(--ink); }
+    .pick-links { display: flex; gap: 7px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid var(--line); }
+    .pick-links a, .pick-links button { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--ink); text-decoration: none; padding: 5px 8px; border: 1px solid #D4D0C5; border-radius: 5px; background: #FFF; cursor: pointer; }
+    .pick-links a:hover, .pick-links button:hover { border-color: var(--ink); }
+    .wallet-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0; }
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
     .tab { padding: 7px 14px; border-radius: 6px; border: 1px solid var(--line); background: #FFF; font-size: 0.82rem; font-weight: 600; color: var(--muted); cursor: pointer; font-family: inherit; }
     .tab.active { background: var(--ink); color: #FFF; border-color: var(--ink); }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th { text-align: left; padding: 12px 14px; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); background: var(--surface-alt); white-space: nowrap; }
-    td { padding: 13px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th { text-align: left; padding: 11px 13px; font-family: 'JetBrains Mono', monospace; font-size: 0.67rem; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); background: var(--surface-alt); white-space: nowrap; }
+    td { padding: 12px 13px; border-bottom: 1px solid var(--line); vertical-align: middle; }
     tr:hover td { background: #FAF9F4; }
-    .mono { font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; }
     .pos { color: var(--pass); font-weight: 600; }
     .neg { color: var(--risk); font-weight: 600; }
-    .bar-track { width: 88px; height: 7px; border-radius: 99px; background: #F0D5D3; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 6px; }
+    .bar-track { width: 80px; height: 7px; border-radius: 99px; background: #F0D5D3; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 6px; }
     .bar-fill { height: 100%; background: var(--pass); }
     .mcp-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 22px; }
-    pre.code { background: #111315; color: #E2E6EA; padding: 16px; border-radius: 10px; font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; overflow-x: auto; max-height: 360px; line-height: 1.5; }
-    footer { border-top: 1px solid var(--line); padding: 28px 0 44px; font-size: 0.82rem; color: var(--muted); margin-top: 24px; }
+    pre.code { background: #111315; color: #E2E6EA; padding: 15px; border-radius: 10px; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; overflow-x: auto; max-height: 360px; line-height: 1.5; }
+    footer { border-top: 1px solid var(--line); padding: 26px 0 42px; font-size: 0.82rem; color: var(--muted); margin-top: 20px; }
     footer .container { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; align-items: center; }
-    @media (max-width: 960px) { .kpi-strip, .picks-grid, .guardrails, .mcp-grid { grid-template-columns: 1fr; } .nav-links { display: none; } }
+    @media (max-width: 960px) { .kpi-strip, .picks-grid, .guardrails, .mcp-grid, .wallet-kpis { grid-template-columns: 1fr; } .nav-links { display: none; } }
   </style>
 </head>
 <body>
@@ -128,7 +131,8 @@
       <div class="ticker-group">
         <span><span class="dot-live"></span>SOLANA MAINNET: <strong id="t-slot">Loading...</strong></span>
         <span>THROUGHPUT: <strong id="t-tps">—</strong> TPS</span>
-        <span>MCP ENDPOINT: <strong>POST /api/mcp</strong></span>
+        <span>JUPITER QUOTE API: <strong>LIVE</strong></span>
+        <span>MCP SERVER: <strong>6 TOOLS</strong></span>
       </div>
       <a class="cg-pill" href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Data by CoinGecko API</a>
     </div>
@@ -139,19 +143,19 @@
       <a class="brand" href="#top">
         <span class="brand-mark">TR</span>
         <div>
-          <div class="brand-name">TailRadar</div>
-          <div class="brand-tag">Solana Long-Tail Intelligence Agent</div>
+          <div class="brand-name">TailRadar v2</div>
+          <div class="brand-tag">Solana Long-Tail Agent · Jupiter · MCP</div>
         </div>
       </a>
       <ul class="nav-links">
-        <li><a href="#agent">Autonomous Agent</a></li>
-        <li><a href="#screener">Live Pool Screener</a></li>
-        <li><a href="#mcp">Live MCP Server</a></li>
-        <li><a href="/llms.txt" target="_blank">/llms.txt</a></li>
+        <li><a href="#agent">Why Did It Move?</a></li>
+        <li><a href="#wallet">Wallet Risk Audit</a></li>
+        <li><a href="#screener">Live Screener</a></li>
+        <li><a href="#mcp">MCP Server (6 Tools)</a></li>
       </ul>
       <div style="display:flex;gap:10px;align-items:center;">
-        <button class="btn btn-outline" id="btn-refresh" type="button">Refresh Live Feed</button>
-        <a class="btn btn-dark" href="#mcp">Connect MCP →</a>
+        <button class="btn btn-outline" id="btn-refresh" type="button">Refresh Live</button>
+        <a class="btn btn-dark" href="#wallet">Audit Wallet →</a>
       </div>
     </div>
   </header>
@@ -161,9 +165,9 @@
       <div class="hero-top">
         <div>
           <span class="eyebrow">CoinGecko Long Tail Hackathon · Solana AI Agents Track</span>
-          <h1>Autonomous intelligence for Solana's long-tail DEX pools.</h1>
+          <h1>Grounded Solana long-tail intelligence, wallet audits &amp; Jupiter execution prep.</h1>
         </div>
-        <p class="hero-sub">TailRadar ingests live Solana trending &amp; newly launched DEX pools via CoinGecko Onchain API, enforces transparent liquidity/FDV risk guardrails, and exposes callable tools over a live HTTP MCP server.</p>
+        <p class="hero-sub">TailRadar combines live CoinGecko Onchain DEX pools, Solana Mainnet SPL wallet scanning, and real-time Jupiter swap impact quotes into one auditable AI agent and 6-tool HTTP MCP server.</p>
       </div>
       <div class="kpi-strip">
         <div class="kpi"><div class="kpi-label">Pools Monitored Live</div><div class="kpi-val" id="k-pools">—</div><div class="kpi-note">Data by CoinGecko API</div></div>
@@ -177,8 +181,8 @@
       <div class="panel">
         <div class="panel-head">
           <div>
-            <div class="panel-title">Autonomous Long-Tail Research Agent</div>
-            <div class="panel-meta">4-STEP DETERMINISTIC EXECUTION · DATA BY COINGECKO API + SOLANA RPC</div>
+            <div class="panel-title">Autonomous "Why Did It Move?" &amp; Long-Tail Research Agent</div>
+            <div class="panel-meta">GROUNDED CAUSAL BREAKDOWNS + LIVE 1 SOL JUPITER QUOTE SIMULATOR · DATA BY COINGECKO API</div>
           </div>
           <button class="btn btn-outline" id="btn-copy-brief" type="button">Copy Markdown Brief</button>
         </div>
@@ -214,9 +218,34 @@
 
           <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
             <strong id="agent-headline" style="font-family:'Space Grotesk',sans-serif;font-size:1.05rem;">Loading autonomous scan...</strong>
-            <span class="panel-meta">Data by CoinGecko API</span>
+            <span class="panel-meta">Data by CoinGecko API · Jupiter Quote API</span>
           </div>
           <div class="picks-grid" id="agent-picks"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="wallet">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Live Solana Wallet Long-Tail Risk Scanner</div>
+            <div class="panel-meta">SOLANA MAINNET RPC (SPL ACCOUNTS) + COINGECKO ONCHAIN MULTI-TOKEN ENRICHMENT</div>
+          </div>
+          <span class="panel-meta">Data by CoinGecko API</span>
+        </div>
+        <div class="panel-body">
+          <div class="agent-bar">
+            <input class="agent-input mono" id="wallet-input" type="text" value="5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9" placeholder="Paste any Solana wallet public address (base58)..." />
+            <button class="btn btn-dark" id="btn-audit-wallet" type="button">Audit SPL Holdings →</button>
+          </div>
+          <div class="presets">
+            <button class="chip" type="button" data-w="5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9">Sample 1: Active Multi-SPL Wallet</button>
+            <button class="chip" type="button" data-w="vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36zEGkz">Sample 2: Solana Ecosystem Treasury</button>
+          </div>
+          <div id="wallet-result">
+            <div style="color:var(--muted);font-size:0.88rem;padding:10px 0;">Click <strong>Audit SPL Holdings</strong> to scan live on-chain Solana balances and detect thin-liquidity traps via CoinGecko Onchain API.</div>
+          </div>
         </div>
       </div>
     </section>
@@ -226,7 +255,7 @@
         <div class="panel-head">
           <div>
             <div class="panel-title">Live Solana Long-Tail Screener</div>
-            <div class="panel-meta">DATA BY COINGECKO API · CLICK ANY POOL TO AUDIT IN AGENT CONSOLE</div>
+            <div class="panel-meta">DATA BY COINGECKO API · CLICK INSPECT TO RUN FULL AGENT AUDIT + JUPITER QUOTE</div>
           </div>
           <div class="tabs">
             <button class="tab active" type="button" data-mode="trending">Trending Pools</button>
@@ -240,13 +269,13 @@
               <tr>
                 <th>Pool / DEX</th>
                 <th>TailScore</th>
-                <th>Verdict</th>
+                <th>Regime</th>
                 <th>Price</th>
                 <th>24h Chg</th>
                 <th>Liquidity</th>
-                <th>24h Volume (Vel)</th>
+                <th>24h Vol (Vel)</th>
                 <th>24h Buy Flow</th>
-                <th>Action</th>
+                <th>Audit</th>
               </tr>
             </thead>
             <tbody id="tbl-body">
@@ -261,19 +290,20 @@
       <div class="panel">
         <div class="panel-head">
           <div>
-            <div class="panel-title">Live HTTP MCP Server (Model Context Protocol)</div>
+            <div class="panel-title">Live HTTP MCP Server (6 Callable Solana + CoinGecko Tools)</div>
             <div class="panel-meta">JSON-RPC 2.0 · PLUG DIRECTLY INTO CLAUDE, CURSOR, OR AUTONOMOUS SOLANA BOTS</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-outline" type="button" data-mcp="list">Test tools/list</button>
-            <button class="btn btn-dark" type="button" data-mcp="scan">Test scan_solana_longtail</button>
-            <button class="btn btn-outline" type="button" data-mcp="traps">Test detect_liquidity_traps</button>
+            <button class="btn btn-outline" type="button" data-mcp="list">tools/list</button>
+            <button class="btn btn-dark" type="button" data-mcp="scan">scan_solana_longtail</button>
+            <button class="btn btn-outline" type="button" data-mcp="quote">get_jupiter_swap_quote</button>
+            <button class="btn btn-outline" type="button" data-mcp="wallet">audit_solana_wallet</button>
           </div>
         </div>
         <div class="panel-body mcp-grid">
           <div>
-            <p style="font-size:0.9rem;color:var(--muted);margin-bottom:14px;">External AI agents can discover and invoke TailRadar's quantitative Solana risk tools directly over JSON-RPC 2.0 without scraping HTML. All responses include live CoinGecko attribution and Jupiter routing URLs.</p>
-            <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;">MCP Client Configuration (Claude / Cursor / Agent)</div>
+            <p style="font-size:0.89rem;color:var(--muted);margin-bottom:14px;">External AI agents can discover and invoke all 6 quantitative Solana &amp; CoinGecko tools directly over HTTP JSON-RPC 2.0—including live SPL wallet trap audits and executable Jupiter swap quotes.</p>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;">MCP Client Configuration (Claude / Cursor / Agent)</div>
             <pre class="code" id="mcp-config"></pre>
             <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
               <button class="btn btn-outline" id="btn-copy-mcp" type="button">Copy MCP Config</button>
@@ -281,7 +311,7 @@
             </div>
           </div>
           <div>
-            <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;">Live JSON-RPC 2.0 Response (<span id="mcp-method">tools/list</span>)</div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;">Live JSON-RPC 2.0 Response (<span id="mcp-method">tools/list</span>)</div>
             <pre class="code" id="mcp-out">Click any test button above to invoke POST /api/mcp live...</pre>
           </div>
         </div>
@@ -291,8 +321,8 @@
 
   <footer>
     <div class="container">
-      <div><strong>TailRadar</strong> — Built for the CoinGecko "Long Tail" Hackathon on Solana (Superteam Earn · AI Agents Track).</div>
-      <div style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;"><strong>Data by CoinGecko API</strong> · Not financial advice · Open Source</div>
+      <div><strong>TailRadar v2</strong> — Built for "Long Tail: A CoinGecko API Hackathon on Solana" (Superteam Earn · AI Agents Track).</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;"><strong>Data by CoinGecko API</strong> · Jupiter Quote API · Solana Mainnet RPC · Not financial advice</div>
     </div>
   </footer>
 
@@ -302,7 +332,7 @@
       if (n >= 1e9) return "$" + (n / 1e9).toFixed(2) + "B";
       if (n >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
       if (n >= 1e3) return "$" + (n / 1e3).toFixed(1) + "K";
-      return "$" + n.toFixed(0);
+      return "$" + n.toFixed(2);
     };
     const fmtPrice = (p) => {
       p = Number(p || 0);
@@ -316,11 +346,10 @@
     let lastBrief = "";
     let cachedEco = [];
 
-    const origin = location.origin;
     document.getElementById("mcp-config").textContent = JSON.stringify({
       mcpServers: {
         tailradar_solana: {
-          url: origin + "/api/mcp",
+          url: location.origin + "/api/mcp",
           transport: "http-jsonrpc",
           attribution: "Data by CoinGecko API"
         }
@@ -369,12 +398,12 @@
         return;
       }
 
-      head.innerHTML = `<tr><th>Pool / DEX</th><th>TailScore</th><th>Verdict</th><th>Price</th><th>24h Chg</th><th>Liquidity</th><th>24h Vol (Vel)</th><th>24h Buy Flow</th><th>Audit</th></tr>`;
+      head.innerHTML = `<tr><th>Pool / DEX</th><th>TailScore</th><th>Regime</th><th>Price</th><th>24h Chg</th><th>Liquidity</th><th>24h Vol (Vel)</th><th>24h Buy Flow</th><th>Audit</th></tr>`;
       body.innerHTML = (data.pools || []).map(p => `
         <tr>
-          <td><strong>${p.name}</strong><div class="mono" style="font-size:0.68rem;color:var(--muted);">${p.dex}</div></td>
+          <td><strong>${p.name}</strong><div class="mono" style="font-size:0.67rem;color:var(--muted);">${p.dex}</div></td>
           <td class="mono"><strong>${p.tail_score}</strong>/100</td>
-          <td><span class="badge ${p.verdict}">${p.verdict}</span></td>
+          <td><span class="badge ${p.verdict}">${(p.why_it_moved?.regime || p.verdict).replace(/_/g,' ')}</span></td>
           <td class="mono">${fmtPrice(p.price_usd)}</td>
           <td class="mono ${p.change_24h>=0?'pos':'neg'}">${p.change_24h>0?'+':''}${p.change_24h}%</td>
           <td class="mono">${fmtUsd(p.liquidity_usd)}</td>
@@ -411,30 +440,91 @@
       ).join("") + `<div class="trace-row"><span class="trace-step">DONE</span><span class="trace-act">${data.latency_ms} ms</span><span>${data.attribution}</span></div>`;
 
       document.getElementById("agent-headline").textContent = data.headline;
-      document.getElementById("agent-picks").innerHTML = (data.picks || []).map(p => `
+      document.getElementById("agent-picks").innerHTML = (data.picks || []).map((p, idx) => `
         <div class="pick-card">
-          <div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
             <div class="pick-top">
               <div><div class="pick-name">${p.name}</div><div class="pick-dex">${p.dex} · ${fmtPrice(p.price_usd)}</div></div>
               <span class="badge ${p.verdict}">${p.verdict} · ${p.tail_score}</span>
             </div>
-            <div class="pick-metrics" style="margin-top:12px;">
+            <div class="why-box">
+              <span class="why-tag">Why Did It Move? · ${(p.why_it_moved?.regime || 'LIVE').replace(/_/g,' ')}</span>
+              ${p.why_it_moved?.summary || ''}
+            </div>
+            <div class="pick-metrics">
               <div class="pm"><span>Liquidity</span><strong>${fmtUsd(p.liquidity_usd)}</strong></div>
               <div class="pm"><span>24h Volume</span><strong>${fmtUsd(p.volume_24h)} (${p.velocity_ratio}x)</strong></div>
-              <div class="pm"><span>24h Buy Flow</span><strong>${p.buy_ratio_24h}% (${p.tx_24h} tx)</strong></div>
-              <div class="pm"><span>24h Change</span><strong class="${p.change_24h>=0?'pos':'neg'}">${p.change_24h>0?'+':''}${p.change_24h}%</strong></div>
+              <div class="pm"><span>Buy Flow (24h/1h)</span><strong>${p.buy_ratio_24h}% / ${p.buy_ratio_1h}%</strong></div>
+              <div class="pm"><span>24h / 1h Chg</span><strong class="${p.change_24h>=0?'pos':'neg'}">${p.change_24h>0?'+':''}${p.change_24h}% / ${p.change_1h>0?'+':''}${p.change_1h}%</strong></div>
             </div>
-            <div class="flags" style="margin-top:10px;">
+            <div class="flags">
               ${(p.flags.length ? p.flags : ['NO_CRITICAL_FLAGS']).map(f => `<span class="flag ${f.includes('TRAP')||f.includes('OVERHANG')||f.includes('MANIA')?'trap':(f.includes('ORGANIC')?'good':'')}">${f}</span>`).join("")}
             </div>
+            <div class="quote-box" id="qbox-${idx}"></div>
           </div>
           <div class="pick-links">
-            <a href="${p.links.jupiter}" target="_blank" rel="noopener">Swap Jupiter ↗</a>
-            <a href="${p.links.geckoterminal}" target="_blank" rel="noopener">CoinGecko Pool ↗</a>
+            ${p.base_mint ? `<button type="button" onclick="simQuote('${p.base_mint}', 'qbox-${idx}')">Simulate 1 SOL Quote</button>` : ''}
+            <a href="${p.links.jupiter}" target="_blank" rel="noopener">Jupiter ↗</a>
+            <a href="${p.links.geckoterminal}" target="_blank" rel="noopener">CoinGecko ↗</a>
             <a href="${p.links.solscan}" target="_blank" rel="noopener">Solscan ↗</a>
           </div>
         </div>
       `).join("");
+    }
+
+    window.simQuote = async (mint, boxId) => {
+      const box = document.getElementById(boxId);
+      box.className = "quote-box show";
+      box.textContent = "Querying live Jupiter v1 Quote API for 1 SOL...";
+      try {
+        const res = await fetch(`/api/quote?mint=${encodeURIComponent(mint)}&sol=1`);
+        const q = await res.json();
+        if (!q.ok) throw new Error(q.error || "No Jupiter route found");
+        box.innerHTML = `<strong>JUPITER LIVE QUOTE (1 SOL ≈ ${q.input_usd_est ? '$'+q.input_usd_est : '1 SOL'})</strong><br/>Out: <strong>${Number(q.output_amount_ui).toLocaleString()} ${q.output_symbol}</strong> · Impact: <strong>${q.price_impact_pct}%</strong><br/>Route (${q.hops} hop): ${(q.route_dexes || []).join(' → ')} · [${q.execution_guardrail}]`;
+      } catch (e) {
+        box.textContent = "Jupiter Quote: " + e.message;
+      }
+    };
+
+    async function auditWallet(addr) {
+      const address = (addr || document.getElementById("wallet-input").value).trim();
+      document.getElementById("wallet-input").value = address;
+      const out = document.getElementById("wallet-result");
+      out.innerHTML = '<div style="padding:18px 0;color:var(--muted);font-family:JetBrains Mono,monospace;font-size:0.8rem;">Scanning Solana Mainnet SPL token accounts &amp; enriching via CoinGecko Onchain API...</div>';
+      try {
+        const res = await fetch(`/api/wallet?address=${encodeURIComponent(address)}`);
+        const w = await res.json();
+        if (!w.ok) throw new Error(w.error || "Wallet scan failed");
+        out.innerHTML = `
+          <div class="wallet-kpis">
+            <div class="kpi"><div class="kpi-label">Wallet Health Score</div><div class="kpi-val" style="color:${w.wallet_health_score>=70?'var(--pass)':'var(--risk)'};">${w.wallet_health_score}/100</div><div class="kpi-note">${w.total_spl_accounts} SPL accounts found</div></div>
+            <div class="kpi"><div class="kpi-label">Native SOL Balance</div><div class="kpi-val">${w.sol_balance} SOL</div><div class="kpi-note">≈ ${fmtUsd(w.sol_value_usd)} (@ $${w.sol_price_usd})</div></div>
+            <div class="kpi"><div class="kpi-label">Valued Portfolio Sample</div><div class="kpi-val">${fmtUsd(w.total_valued_usd)}</div><div class="kpi-note">${w.priced_longtail_count} priced SPL tokens</div></div>
+            <div class="kpi"><div class="kpi-label">Trap Exposure Flagged</div><div class="kpi-val" style="color:${w.trap_exposure_usd>0?'var(--risk)':'var(--pass)'};">${fmtUsd(w.trap_exposure_usd)}</div><div class="kpi-note">${w.trap_exposure_pct}% in thin/illiquid SPLs</div></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>SPL Token</th><th>Risk</th><th>Balance</th><th>Est. Value</th><th>DEX Liquidity</th><th>24h Vol</th><th>Flags</th><th>Exit Route</th></tr></thead>
+              <tbody>
+                ${(w.holdings || []).length ? w.holdings.map(h => `
+                  <tr>
+                    <td><strong>${h.symbol}</strong> <span style="color:var(--muted);font-size:0.76rem;">${h.name}</span></td>
+                    <td><span class="badge ${h.risk}">${h.risk}</span></td>
+                    <td class="mono">${Number(h.balance).toLocaleString()}</td>
+                    <td class="mono"><strong>${fmtUsd(h.value_usd)}</strong></td>
+                    <td class="mono">${fmtUsd(h.liquidity_usd)}</td>
+                    <td class="mono">${fmtUsd(h.volume_24h)}</td>
+                    <td>${(h.flags.length ? h.flags : ['CLEAN']).map(f => `<span class="flag ${f.includes('TRAP')||f.includes('ILLIQUID')?'trap':''}">${f}</span>`).join(' ')}</td>
+                    <td><a class="mono" style="color:var(--ink);" href="${h.jupiter_exit_url}" target="_blank" rel="noopener">Jupiter →</a></td>
+                  </tr>
+                `).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:18px;">No priced SPL holdings in top sampled accounts (Data by CoinGecko API).</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } catch (e) {
+        out.innerHTML = `<div style="color:var(--risk);padding:12px 0;font-size:0.88rem;">Error: ${e.message}</div>`;
+      }
     }
 
     window.auditPool = (addr) => {
@@ -447,14 +537,17 @@
       const lbl = document.getElementById("mcp-method");
       let payload;
       if (kind === "list") {
-        lbl.textContent = "tools/list";
+        lbl.textContent = "tools/list (6 tools)";
         payload = { jsonrpc: "2.0", id: 1, method: "tools/list", params: {} };
-      } else if (kind === "traps") {
-        lbl.textContent = "tools/call -> detect_liquidity_traps";
-        payload = { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "detect_liquidity_traps", arguments: { mode: "trending", limit: 3 } } };
+      } else if (kind === "quote") {
+        lbl.textContent = "tools/call -> get_jupiter_swap_quote (1 SOL -> JUP)";
+        payload = { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "get_jupiter_swap_quote", arguments: { output_mint: "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN", sol_amount: 1 } } };
+      } else if (kind === "wallet") {
+        lbl.textContent = "tools/call -> audit_solana_wallet";
+        payload = { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "audit_solana_wallet", arguments: { wallet_address: "5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9" } } };
       } else {
         lbl.textContent = "tools/call -> scan_solana_longtail";
-        payload = { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "scan_solana_longtail", arguments: { mode: "trending", min_liquidity_usd: 50000, limit: 3 } } };
+        payload = { jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "scan_solana_longtail", arguments: { mode: "trending", min_liquidity_usd: 50000, limit: 3 } } };
       }
       out.textContent = "Calling POST /api/mcp ...";
       const res = await fetch("/api/mcp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
@@ -465,6 +558,8 @@
     document.getElementById("btn-run-agent").addEventListener("click", () => runAgent());
     document.getElementById("agent-prompt").addEventListener("keydown", (e) => { if (e.key === "Enter") runAgent(); });
     document.querySelectorAll(".chip[data-p]").forEach(c => c.addEventListener("click", () => runAgent(c.dataset.p)));
+    document.getElementById("btn-audit-wallet").addEventListener("click", () => auditWallet());
+    document.querySelectorAll(".chip[data-w]").forEach(c => c.addEventListener("click", () => auditWallet(c.dataset.w)));
     document.querySelectorAll(".tab[data-mode]").forEach(t => t.addEventListener("click", () => {
       document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
       t.classList.add("active");
@@ -491,6 +586,7 @@
 
     loadRadar("trending");
     runAgent();
+    auditWallet("5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9");
     testMcp("list");
   </script>
 </body>

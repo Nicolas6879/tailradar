@@ -1,9 +1,16 @@
-import { ATTRIBUTION, getSolanaPools, getSolanaPulse, inspectPoolByAddress } from "../lib/coingecko.js";
+import {
+  ATTRIBUTION,
+  auditSolanaWallet,
+  getJupiterQuote,
+  getSolanaPools,
+  getSolanaPulse,
+  inspectPoolByAddress
+} from "../lib/coingecko.js";
 
 const TOOLS = [
   {
     name: "scan_solana_longtail",
-    description: "Scan live Solana long-tail DEX pools from CoinGecko Onchain API, ranked by TailScore (liquidity safety, volume velocity, buy/sell imbalance, FDV discipline).",
+    description: "Scan live Solana long-tail DEX pools from CoinGecko Onchain API, ranked by TailScore with grounded 'Why Did It Move?' causal breakdowns.",
     inputSchema: {
       type: "object",
       properties: {
@@ -27,13 +34,36 @@ const TOOLS = [
   },
   {
     name: "evaluate_pool_risk",
-    description: "Inspect a specific Solana pool address on CoinGecko Onchain API and return its TailScore, risk flags, and Jupiter routing link.",
+    description: "Inspect a specific Solana pool address on CoinGecko Onchain API, returning TailScore, grounded 'Why Did It Move?' diagnosis, and live 1 SOL Jupiter swap impact quote.",
     inputSchema: {
       type: "object",
       properties: {
         pool_address: { type: "string", description: "Solana DEX pool address" }
       },
       required: ["pool_address"]
+    }
+  },
+  {
+    name: "audit_solana_wallet",
+    description: "Read a Solana wallet's live SPL token holdings from Solana Mainnet RPC, enrich every long-tail token via CoinGecko Onchain API, and flag thin-liquidity or FDV traps.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        wallet_address: { type: "string", description: "Solana public wallet address (base58)" }
+      },
+      required: ["wallet_address"]
+    }
+  },
+  {
+    name: "get_jupiter_swap_quote",
+    description: "Fetch a live executable Jupiter swap quote (SOL -> output_mint) with exact route DEX hops, output tokens, and price impact risk guardrail.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        output_mint: { type: "string", description: "Solana SPL token mint address" },
+        sol_amount: { type: "number", default: 1 }
+      },
+      required: ["output_mint"]
     }
   },
   {
@@ -53,7 +83,7 @@ export default async function handler(req, res) {
     return res.status(200).json({
       protocol: "model-context-protocol",
       version: "2024-11-05",
-      server: { name: "tailradar-solana-mcp", version: "1.0.0" },
+      server: { name: "tailradar-solana-mcp", version: "2.0.0" },
       attribution: ATTRIBUTION,
       endpoint: "POST /api/mcp",
       tools: TOOLS
@@ -82,7 +112,7 @@ export default async function handler(req, res) {
       result: {
         protocolVersion: "2024-11-05",
         capabilities: { tools: {} },
-        serverInfo: { name: "tailradar-solana-mcp", version: "1.0.0" }
+        serverInfo: { name: "tailradar-solana-mcp", version: "2.0.0" }
       }
     });
   }
@@ -116,7 +146,15 @@ export default async function handler(req, res) {
         payload = { attribution: ATTRIBUTION, count: traps.length, traps };
       } else if (toolName === "evaluate_pool_risk") {
         const pool = await inspectPoolByAddress(args.pool_address);
-        payload = { attribution: ATTRIBUTION, pool };
+        let jupiterQuote = null;
+        if (pool.base_mint) {
+          jupiterQuote = await getJupiterQuote({ outputMint: pool.base_mint, solAmount: 1 }).catch(() => null);
+        }
+        payload = { attribution: ATTRIBUTION, pool, jupiter_1sol_quote: jupiterQuote };
+      } else if (toolName === "audit_solana_wallet") {
+        payload = await auditSolanaWallet(args.wallet_address);
+      } else if (toolName === "get_jupiter_swap_quote") {
+        payload = await getJupiterQuote({ outputMint: args.output_mint, solAmount: args.sol_amount ?? 1 });
       } else if (toolName === "get_solana_network_pulse") {
         const pulse = await getSolanaPulse();
         payload = { attribution: ATTRIBUTION, solana_network: pulse };
