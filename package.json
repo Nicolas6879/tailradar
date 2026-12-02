@@ -1,0 +1,7 @@
+{
+  "name": "tailradar",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TailRadar — Autonomous Solana Long-Tail Intelligence Agent & Live MCP Server powered by CoinGecko API"
+}

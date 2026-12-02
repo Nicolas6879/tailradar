@@ -1,0 +1,19 @@
+# TailRadar — Autonomous Solana Long-Tail Intelligence Agent & MCP Server
+
+> Live Solana long-tail token screener, autonomous risk-guardrail agent, and HTTP JSON-RPC 2.0 MCP server powered by CoinGecko API + Solana Mainnet RPC.
+> Data by CoinGecko API.
+
+## Endpoints
+- `GET /api/radar?mode=trending|new&min_liq=25000&sort=tail_score|volume|liquidity|buy_ratio|change`
+- `POST /api/agent` — Body: `{ "prompt": "Find Solana pools above $100k liquidity with >55% buy pressure", "guardrails": { "min_liquidity_usd": 100000, "min_buy_ratio": 55, "max_fdv_to_liq": 50 } }`
+- `POST /api/mcp` — JSON-RPC 2.0 MCP Server (`initialize`, `tools/list`, `tools/call`)
+- `GET /api/mcp` — MCP Server discovery manifest
+
+## MCP Tools
+1. `scan_solana_longtail` — Ranked long-tail Solana DEX pools scored by TailScore (0–100)
+2. `detect_liquidity_traps` — Flags thin-liquidity traps (<$25k), FDV overhang (>80x liq), and wash mania
+3. `evaluate_pool_risk` — Direct Solana pool risk audit by pool address
+4. `get_solana_network_pulse` — Real-time Solana mainnet slot & TPS telemetry
+
+## Attribution
+Data by CoinGecko API.
