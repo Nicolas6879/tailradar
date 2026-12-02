@@ -101,9 +101,13 @@ export default async function handler(req, res) {
     return res.status(400).json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } });
   }
 
+  if (!rpc || typeof rpc !== "object" || Array.isArray(rpc) || typeof rpc.method !== "string") {
+    return res.status(400).json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Invalid JSON-RPC 2.0 request object." } });
+  }
+
   const id = rpc.id ?? 1;
   const method = rpc.method;
-  const params = rpc.params || {};
+  const params = (rpc.params && typeof rpc.params === "object") ? rpc.params : {};
 
   if (method === "initialize") {
     return res.status(200).json({

@@ -7,7 +7,8 @@ export default async function handler(req, res) {
   if (req.method === "OPTIONS") return res.status(204).end();
 
   const mode = String(req.query?.mode || "trending").toLowerCase();
-  const minLiq = Number(req.query?.min_liq || 0);
+  const rawMinLiq = Number(req.query?.min_liq ?? 0);
+  const minLiq = Number.isFinite(rawMinLiq) && rawMinLiq > 0 ? rawMinLiq : 0;
   const sort = String(req.query?.sort || "tail_score");
 
   try {

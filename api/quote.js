@@ -7,7 +7,8 @@ export default async function handler(req, res) {
   if (req.method === "OPTIONS") return res.status(204).end();
 
   const mint = String(req.query?.mint || "").trim();
-  const sol = Number(req.query?.sol || 1);
+  const rawSol = Number(req.query?.sol ?? 1);
+  const sol = Number.isFinite(rawSol) ? Math.min(1000, Math.max(0.01, rawSol)) : 1;
   if (!mint) {
     return res.status(400).json({ ok: false, error: "Query parameter 'mint' is required.", attribution: ATTRIBUTION });
   }

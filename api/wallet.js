@@ -7,9 +7,14 @@ export default async function handler(req, res) {
   res.setHeader("Cache-Control", "public, s-maxage=30, stale-while-revalidate=90");
   if (req.method === "OPTIONS") return res.status(204).end();
 
-  const body = req.method === "POST"
-    ? (typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {}))
-    : {};
+  let body = {};
+  if (req.method === "POST") {
+    try {
+      body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+    } catch {
+      return res.status(400).json({ ok: false, error: "Invalid JSON request body.", attribution: ATTRIBUTION });
+    }
+  }
   const address = String(req.query?.address || body.address || "").trim();
 
   if (!address) {

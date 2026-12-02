@@ -1,6 +1,6 @@
 import { ATTRIBUTION, getSolanaPools, getSolanaPulse, inspectPoolByAddress } from "../lib/coingecko.js";
 
-function parseConstraints(prompt = "", overrides = {}) {
+export function parseConstraints(prompt = "", overrides = {}) {
   const low = prompt.toLowerCase();
   let minLiq = overrides.min_liquidity_usd ?? 50000;
   let minBuy = overrides.min_buy_ratio ?? 52;
@@ -38,7 +38,15 @@ export default async function handler(req, res) {
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "POST") return res.status(405).json({ ok: false, error: "Use POST with { prompt, guardrails }" });
 
-  const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+  let body = {};
+  try {
+    body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+  } catch {
+    return res.status(400).json({ ok: false, error: "Invalid JSON request body.", attribution: ATTRIBUTION });
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return res.status(400).json({ ok: false, error: "Request body must be a JSON object.", attribution: ATTRIBUTION });
+  }
   const prompt = String(body.prompt || "Scan Solana long-tail pools above $100k liquidity with >53% buy pressure").trim();
   const guardrails = body.guardrails || {};
   const cfg = parseConstraints(prompt, guardrails);
