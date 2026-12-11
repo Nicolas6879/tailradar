@@ -1,9 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ATTRIBUTION, auditSolanaWallet, getJupiterQuote, inspectPoolByAddress } from "../lib/coingecko.js";
+import {
+  ATTRIBUTION,
+  SPL_TOKEN_PROGRAM,
+  TOKEN_2022_PROGRAM,
+  auditSolanaWallet,
+  getJupiterQuote,
+  inspectPoolByAddress
+} from "../lib/coingecko.js";
 
 const SOL_MINT = "So11111111111111111111111111111111111111112";
+const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const JUP_MINT = "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN";
+const TOK22_MINT = "Tok22Mint1111111111111111111111111111111111";
 const TRAP_MINT = "TrapMint11111111111111111111111111111111111";
 const DUST_MINT = "DustMint11111111111111111111111111111111111";
 const VALID_WALLET = "5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9";
@@ -30,6 +39,8 @@ test("auditSolanaWallet: aggregates duplicate SPL accounts, flags trap exposure,
       const req = JSON.parse(opts.body);
       if (req.method === "getBalance") return jsonResp({ result: { value: 10_000_000_000 } }); // 10 SOL
       if (req.method === "getTokenAccountsByOwner") {
+        const prog = req.params[1]?.programId;
+        if (prog === TOKEN_2022_PROGRAM) return jsonResp({ result: { value: [] } });
         return jsonResp({
           result: {
             value: [
@@ -67,8 +78,64 @@ test("auditSolanaWallet: aggregates duplicate SPL accounts, flags trap exposure,
     assert.equal(res.wallet_health_score, 38);
     const trap = res.holdings.find((h) => h.symbol === "RUG");
     assert.equal(trap.risk, "HIGH_RISK");
+    assert.equal(trap.token_program, "SPL");
     assert.ok(trap.flags.includes("THIN_LIQUIDITY_TRAP"));
     assert.ok(trap.flags.includes("ILLIQUID_EXIT_RISK"));
+  });
+});
+
+test("auditSolanaWallet: scans Token-2022 + prevents 10B-unit spam dust from crowding out USDC/Token-2022 holdings", async () => {
+  const spamAccounts = Array.from({ length: 40 }, (_, i) => ({
+    account: { data: { parsed: { info: { mint: `Spam${String(i).padStart(2, "0")}111111111111111111111111111111111111`, tokenAmount: { uiAmount: 10_000_000_000 + i } } } } }
+  }));
+
+  await withMockFetch(async (url, opts) => {
+    if (url.includes("mainnet-beta.solana.com")) {
+      const req = JSON.parse(opts.body);
+      if (req.method === "getBalance") return jsonResp({ result: { value: 1_000_000_000 } });
+      if (req.method === "getTokenAccountsByOwner") {
+        const prog = req.params[1]?.programId;
+        if (prog === SPL_TOKEN_PROGRAM) {
+          return jsonResp({
+            result: {
+              value: [
+                ...spamAccounts,
+                { account: { data: { parsed: { info: { mint: USDC_MINT, tokenAmount: { uiAmount: 500 } } } } } }
+              ]
+            }
+          });
+        }
+        if (prog === TOKEN_2022_PROGRAM) {
+          return jsonResp({
+            result: {
+              value: [
+                { account: { data: { parsed: { info: { mint: TOK22_MINT, tokenAmount: { uiAmount: 200 } } } } } }
+              ]
+            }
+          });
+        }
+      }
+    }
+    if (url.includes("tokens/multi/")) {
+      const data = [];
+      if (url.includes(SOL_MINT)) data.push({ attributes: { address: SOL_MINT, symbol: "SOL", name: "Solana", price_usd: "100", total_reserve_in_usd: "500000000", fdv_usd: "60000000000", volume_usd: { h24: "1000000000" } } });
+      if (url.includes(USDC_MINT)) data.push({ attributes: { address: USDC_MINT, symbol: "USDC", name: "USD Coin", price_usd: "1.0", total_reserve_in_usd: "900000000", fdv_usd: "8000000000", volume_usd: { h24: "900000000" } } });
+      if (url.includes(TOK22_MINT)) data.push({ attributes: { address: TOK22_MINT, symbol: "T22", name: "Modern T22", price_usd: "2.0", total_reserve_in_usd: "300000", fdv_usd: "3000000", volume_usd: { h24: "150000" } } });
+      return jsonResp({ data });
+    }
+    throw new Error("Unexpected URL: " + url);
+  }, async () => {
+    const res = await auditSolanaWallet(VALID_WALLET);
+    assert.equal(res.spl_legacy_accounts, 41);
+    assert.equal(res.token_2022_accounts, 1);
+    assert.equal(res.total_spl_accounts, 42);
+    assert.equal(res.holdings.length, 2);
+    assert.equal(res.holdings[0].symbol, "USDC");
+    assert.equal(res.holdings[0].value_usd, 500);
+    assert.equal(res.holdings[0].token_program, "SPL");
+    assert.equal(res.holdings[1].symbol, "T22");
+    assert.equal(res.holdings[1].value_usd, 400);
+    assert.equal(res.holdings[1].token_program, "Token-2022");
   });
 });
 
@@ -85,6 +152,7 @@ test("auditSolanaWallet: handles SOL-only wallet (0 SPL accounts) cleanly", asyn
     assert.equal(res.sol_balance, 2.5);
     assert.equal(res.sol_value_usd, 200);
     assert.equal(res.total_spl_accounts, 0);
+    assert.equal(res.token_2022_accounts, 0);
     assert.deepEqual(res.holdings, []);
     assert.equal(res.wallet_health_score, 92);
   });

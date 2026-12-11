@@ -1,9 +1,9 @@
 {
   "name": "tailradar",
-  "version": "2.0.0",
+  "version": "2.5.0",
   "private": true,
   "type": "module",
-  "description": "TailRadar v2 — Autonomous Solana Long-Tail Agent, SPL Wallet Risk Scanner & 6-Tool Live MCP Server powered by CoinGecko API",
+  "description": "TailRadar v2.5 — 5-Step Autonomous Solana Long-Tail Agent, On-Chain Mint/Freeze Rug Shield, SPL/Token-2022 Wallet Scanner & 8-Tool Live MCP Server powered by CoinGecko API",
   "scripts": {
     "test": "node --test tests/*.test.js"
   },

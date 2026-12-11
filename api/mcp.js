@@ -1,10 +1,14 @@
 import {
   ATTRIBUTION,
+  SOL_MINT,
+  applyOnchainVerification,
   auditSolanaWallet,
   getJupiterQuote,
+  getPoolOhlcvMetrics,
   getSolanaPools,
   getSolanaPulse,
-  inspectPoolByAddress
+  inspectPoolByAddress,
+  inspectTokenSecurity
 } from "../lib/coingecko.js";
 
 const TOOLS = [
@@ -34,7 +38,7 @@ const TOOLS = [
   },
   {
     name: "evaluate_pool_risk",
-    description: "Inspect a specific Solana pool address on CoinGecko Onchain API, returning TailScore, grounded 'Why Did It Move?' diagnosis, and live 1 SOL Jupiter swap impact quote.",
+    description: "Full end-to-end audit of a specific Solana pool address: CoinGecko TailScore, 'Why Did It Move?' diagnosis, 24h OHLCV drawdown/volatility, Solana RPC Mint/Freeze contract check, and live 1 SOL Jupiter swap quote.",
     inputSchema: {
       type: "object",
       properties: {
@@ -44,8 +48,30 @@ const TOOLS = [
     }
   },
   {
+    name: "inspect_token_security",
+    description: "Audit a Solana SPL or Token-2022 mint directly on Solana Mainnet RPC to detect active Mint Authority, Freeze Authority (honeypot), Token-2022 Permanent Delegate / Transfer Fees, and Top-10 Holder concentration.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        mint_address: { type: "string", description: "Solana SPL or Token-2022 mint address (base58)" }
+      },
+      required: ["mint_address"]
+    }
+  },
+  {
+    name: "get_pool_ohlcv_metrics",
+    description: "Fetch 24h hourly OHLCV candles from CoinGecko Onchain API for a Solana pool and compute peak-to-current drawdown %, realized hourly volatility, recent 6h volume acceleration, and pump-and-dump wick risk.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        pool_address: { type: "string", description: "Solana DEX pool address (base58)" }
+      },
+      required: ["pool_address"]
+    }
+  },
+  {
     name: "audit_solana_wallet",
-    description: "Read a Solana wallet's live SPL token holdings from Solana Mainnet RPC, enrich every long-tail token via CoinGecko Onchain API, and flag thin-liquidity or FDV traps.",
+    description: "Read a Solana wallet's live SPL + Token-2022 holdings from Solana Mainnet RPC, batch-enrich up to 90 tokens via CoinGecko Onchain API sorted by real USD value, and flag thin-liquidity or FDV traps.",
     inputSchema: {
       type: "object",
       properties: {
@@ -83,7 +109,7 @@ export default async function handler(req, res) {
     return res.status(200).json({
       protocol: "model-context-protocol",
       version: "2024-11-05",
-      server: { name: "tailradar-solana-mcp", version: "2.0.0" },
+      server: { name: "tailradar-solana-mcp", version: "2.5.0" },
       attribution: ATTRIBUTION,
       endpoint: "POST /api/mcp",
       tools: TOOLS
@@ -105,9 +131,20 @@ export default async function handler(req, res) {
     return res.status(400).json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Invalid JSON-RPC 2.0 request object." } });
   }
 
-  const id = rpc.id ?? 1;
+  const hasId = Object.prototype.hasOwnProperty.call(rpc, "id") && rpc.id !== undefined;
+  const id = hasId ? rpc.id : 1;
   const method = rpc.method;
   const params = (rpc.params && typeof rpc.params === "object") ? rpc.params : {};
+
+  // MCP lifecycle notifications (e.g. notifications/initialized) must be acknowledged cleanly
+  if (method === "notifications/initialized" || method.startsWith("notifications/")) {
+    if (!hasId) return res.status(204).end();
+    return res.status(200).json({ jsonrpc: "2.0", id, result: {} });
+  }
+
+  if (method === "ping") {
+    return res.status(200).json({ jsonrpc: "2.0", id, result: {} });
+  }
 
   if (method === "initialize") {
     return res.status(200).json({
@@ -116,7 +153,7 @@ export default async function handler(req, res) {
       result: {
         protocolVersion: "2024-11-05",
         capabilities: { tools: {} },
-        serverInfo: { name: "tailradar-solana-mcp", version: "2.0.0" }
+        serverInfo: { name: "tailradar-solana-mcp", version: "2.5.0" }
       }
     });
   }
@@ -149,12 +186,28 @@ export default async function handler(req, res) {
           .slice(0, limit);
         payload = { attribution: ATTRIBUTION, count: traps.length, traps };
       } else if (toolName === "evaluate_pool_risk") {
-        const pool = await inspectPoolByAddress(args.pool_address);
-        let jupiterQuote = null;
-        if (pool.base_mint) {
-          jupiterQuote = await getJupiterQuote({ outputMint: pool.base_mint, solAmount: 1 }).catch(() => null);
-        }
-        payload = { attribution: ATTRIBUTION, pool, jupiter_1sol_quote: jupiterQuote };
+        const [pool, ohlcv] = await Promise.all([
+          inspectPoolByAddress(args.pool_address),
+          getPoolOhlcvMetrics(args.pool_address).catch(() => null)
+        ]);
+        const [security, jupiterQuote] = pool.base_mint && pool.base_mint !== SOL_MINT
+          ? await Promise.all([
+              inspectTokenSecurity(pool.base_mint).catch(() => null),
+              getJupiterQuote({ outputMint: pool.base_mint, solAmount: 1 }).catch(() => null)
+            ])
+          : [null, null];
+        const verifiedPool = applyOnchainVerification(pool, security, jupiterQuote);
+        payload = {
+          attribution: ATTRIBUTION,
+          pool: verifiedPool,
+          onchain_security: security,
+          ohlcv_24h: ohlcv,
+          jupiter_1sol_quote: jupiterQuote
+        };
+      } else if (toolName === "inspect_token_security") {
+        payload = await inspectTokenSecurity(args.mint_address);
+      } else if (toolName === "get_pool_ohlcv_metrics") {
+        payload = await getPoolOhlcvMetrics(args.pool_address);
       } else if (toolName === "audit_solana_wallet") {
         payload = await auditSolanaWallet(args.wallet_address);
       } else if (toolName === "get_jupiter_swap_quote") {

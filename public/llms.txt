@@ -1,22 +1,25 @@
-# TailRadar v2 — Autonomous Solana Long-Tail Agent, SPL Wallet Scanner & Live MCP Server
+# TailRadar v2.5 — Autonomous Solana Long-Tail Agent, On-Chain Rug Shield, SPL/Token-2022 Wallet Scanner & 8-Tool Live MCP Server
 
-> Live Solana long-tail token intelligence, grounded "Why Did It Move?" breakdowns, live SPL wallet liquidity-trap auditing, real-time Jupiter swap impact quotes, and a 6-tool HTTP JSON-RPC 2.0 MCP server.
+> Live Solana long-tail token intelligence, 5-step chained autonomous verification (CoinGecko Onchain + Solana RPC Mint/Freeze/Token-2022 Rug Audit + 24h OHLCV Drawdown + Live 1 SOL Jupiter Slippage), SPL + Token-2022 wallet auditing, and an 8-tool HTTP JSON-RPC 2.0 MCP server.
 > Data by CoinGecko API.
 
 ## Endpoints
 - `GET /api/radar?mode=trending|new&min_liq=25000&sort=tail_score|volume|liquidity|buy_ratio|change`
-- `POST /api/agent` — 4-step autonomous research agent with grounded "Why Did It Move?" diagnostics
-- `GET /api/wallet?address=<solana_pubkey>` — Live Solana Mainnet SPL wallet audit enriched via CoinGecko Onchain multi-token API
+- `POST /api/agent` — 5-step autonomous research agent with chained Solana RPC Mint/Freeze contract verification & live 1 SOL Jupiter slippage guardrails
+- `GET /api/security?mint=<solana_mint>&pool=<optional_pool_address>` — Live SPL/Token-2022 Mint & Freeze Authority audit + 24h hourly OHLCV drawdown & pump-dump wick analysis
+- `GET /api/wallet?address=<solana_pubkey>` — Live Solana Mainnet SPL + Token-2022 wallet audit (up to 90 tokens batch-enriched & USD-ranked via CoinGecko Onchain API)
 - `GET /api/quote?mint=<solana_mint>&sol=1` — Live Jupiter Quote API swap output, route hops, and price-impact guardrail
-- `POST /api/mcp` — JSON-RPC 2.0 MCP Server (`initialize`, `tools/list`, `tools/call`)
+- `POST /api/mcp` — Spec-compliant JSON-RPC 2.0 MCP Server (`initialize`, `notifications/initialized`, `ping`, `tools/list`, `tools/call`)
 
-## 6 Live MCP Tools
+## 8 Live MCP Tools
 1. `scan_solana_longtail` — Ranked long-tail Solana DEX pools with TailScore & "Why Did It Move?" causal breakdown
 2. `detect_liquidity_traps` — Flags thin-liquidity traps (<$25k), FDV overhang (>80x liq), and wash mania
-3. `evaluate_pool_risk` — Direct Solana pool risk audit + live 1 SOL Jupiter swap impact quote
-4. `audit_solana_wallet` — Scans live SPL holdings on Solana Mainnet RPC and flags thin-liquidity exposure via CoinGecko Onchain API
-5. `get_jupiter_swap_quote` — Live Jupiter swap route & slippage risk guardrail
-6. `get_solana_network_pulse` — Real-time Solana mainnet slot & TPS telemetry
+3. `evaluate_pool_risk` — Full end-to-end Solana pool audit (TailScore + On-Chain Mint/Freeze Security + 24h OHLCV Drawdown + live 1 SOL Jupiter quote)
+4. `inspect_token_security` — Live Solana Mainnet RPC check for Mint Authority, Freeze Authority, Token-2022 Permanent Delegate / Transfer Fees, and Top-10 Holder concentration
+5. `get_pool_ohlcv_metrics` — Live CoinGecko Onchain 24h hourly OHLCV peak-to-current drawdown, realized volatility & pump-dump wick detector
+6. `audit_solana_wallet` — Scans live SPL + Token-2022 holdings on Solana Mainnet RPC, USD-ranks up to 90 tokens, and flags thin-liquidity traps
+7. `get_jupiter_swap_quote` — Live Jupiter swap route & slippage risk guardrail
+8. `get_solana_network_pulse` — Real-time Solana mainnet slot & TPS telemetry
 
 ## Attribution
 Data by CoinGecko API.
